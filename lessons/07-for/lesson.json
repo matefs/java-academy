@@ -1,0 +1,14 @@
+{
+  "id": "07-for",
+  "order": 7,
+  "title": "Laço for",
+  "hints": [
+    "Começa em 1 e usa <= 5"
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "for\\s*\\(",
+      "failureMessage": "Usa um laço for."
+    }
+  ]
+}

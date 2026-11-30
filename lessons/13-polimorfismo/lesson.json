@@ -1,0 +1,27 @@
+{
+  "id": "13-polimorfismo",
+  "order": 13,
+  "title": "Polimorfismo",
+  "hints": [
+    "Instrumento[] instrumentos = { new Violao(), new Bateria() };",
+    "for (Instrumento instrumento : instrumentos) { instrumento.tocar(); }"
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "class\\s+Violao\\s+extends\\s+Instrumento",
+      "failureMessage": "Violao tem que herdar de Instrumento."
+    },
+    {
+      "regex": "class\\s+Bateria\\s+extends\\s+Instrumento",
+      "failureMessage": "Bateria tem que herdar de Instrumento."
+    },
+    {
+      "regex": "@Override",
+      "failureMessage": "Usa @Override ao sobrescrever tocar()."
+    },
+    {
+      "regex": "Instrumento\\s*\\[\\s*\\]|List\\s*<\\s*Instrumento\\s*>",
+      "failureMessage": "Guarda os objetos num array ou List do tipo Instrumento."
+    }
+  ]
+}

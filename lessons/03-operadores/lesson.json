@@ -1,0 +1,19 @@
+{
+  "id": "03-operadores",
+  "order": 3,
+  "title": "Operadores aritméticos",
+  "hints": [
+    "largura * altura",
+    "Pra média: (8 + 7 + 9) / 3.0"
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "largura\\s*\\*\\s*altura|altura\\s*\\*\\s*largura",
+      "failureMessage": "Calcula a área multiplicando largura por altura."
+    },
+    {
+      "regex": "double\\s+\\w+",
+      "failureMessage": "Guarda a média numa variável double."
+    }
+  ]
+}

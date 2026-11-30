@@ -1,0 +1,15 @@
+{
+  "id": "01-ola-mundo",
+  "order": 1,
+  "title": "Olá, Mundo!",
+  "hints": [
+    "Usa System.out.println(\"...\");",
+    "Não esquece do ponto e vírgula no final, o Java é chato com isso."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "System\\.out\\.println",
+      "failureMessage": "Usa System.out.println pra imprimir."
+    }
+  ]
+}

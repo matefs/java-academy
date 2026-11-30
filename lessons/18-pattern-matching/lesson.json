@@ -1,0 +1,31 @@
+{
+  "id": "18-pattern-matching",
+  "order": 18,
+  "title": "Pattern matching",
+  "hints": [
+    "Caso com when tem que vir antes do caso sem guarda do mesmo tipo. Senão o compilador reclama de dominância.",
+    "case Ponto(int x, int y) when x == y -> \"Ponto na diagonal: \" + x;"
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "record\\s+Ponto\\s*\\(\\s*int\\s+x\\s*,\\s*int\\s+y\\s*\\)",
+      "failureMessage": "Cria record Ponto(int x, int y)."
+    },
+    {
+      "regex": "case\\s+Integer\\s+\\w+\\s+when\\b",
+      "failureMessage": "Usa uma guarda: case Integer numero when ..."
+    },
+    {
+      "regex": "case\\s+String\\s+\\w+\\s+when\\b",
+      "failureMessage": "Usa uma guarda: case String texto when ..."
+    },
+    {
+      "regex": "case\\s+Ponto\\s*\\(\\s*(int|var)\\s+\\w+\\s*,\\s*(int|var)\\s+\\w+\\s*\\)",
+      "failureMessage": "Desmonta o record no case: case Ponto(int x, int y)."
+    },
+    {
+      "regex": "case\\s+null\\b",
+      "failureMessage": "Trata o valor nulo com case null."
+    }
+  ]
+}

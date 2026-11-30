@@ -1,0 +1,27 @@
+{
+  "id": "14-encapsulamento",
+  "order": 14,
+  "title": "Encapsulamento",
+  "hints": [
+    "private int saldo; bloqueia o acesso direto de fora da classe.",
+    "No sacar, retorna false se valor <= 0 ou valor > saldo, antes de mexer no saldo."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "class\\s+ContaBancaria",
+      "failureMessage": "Cria a classe ContaBancaria."
+    },
+    {
+      "regex": "private\\s+int\\s+saldo",
+      "failureMessage": "O campo saldo tem que ser private int."
+    },
+    {
+      "regex": "int\\s+getSaldo\\s*\\(\\s*\\)",
+      "failureMessage": "Cria o método int getSaldo()."
+    },
+    {
+      "regex": "boolean\\s+sacar\\s*\\(\\s*int\\s+\\w+\\s*\\)",
+      "failureMessage": "Cria o método boolean sacar(int valor)."
+    }
+  ]
+}

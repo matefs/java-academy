@@ -1,0 +1,27 @@
+{
+  "id": "12-heranca",
+  "order": 12,
+  "title": "Herança",
+  "hints": [
+    "class Carro extends Veiculo { ... }",
+    "O construtor de Carro tem que chamar super(marca) logo na primeira linha."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "class\\s+Veiculo",
+      "failureMessage": "Cria a classe Veiculo."
+    },
+    {
+      "regex": "class\\s+Carro\\s+extends\\s+Veiculo",
+      "failureMessage": "Carro tem que herdar de Veiculo com extends."
+    },
+    {
+      "regex": "super\\s*\\(",
+      "failureMessage": "Chama o construtor da superclasse com super(...)."
+    },
+    {
+      "regex": "new\\s+Carro\\s*\\(",
+      "failureMessage": "Instancia um Carro com new Carro(...)."
+    }
+  ]
+}

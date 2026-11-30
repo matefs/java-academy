@@ -1,0 +1,23 @@
+{
+  "id": "02-variaveis",
+  "order": 2,
+  "title": "Variáveis",
+  "hints": [
+    "Usa + pra juntar texto e variável.",
+    "Olho nos espaços: nome + \" tem \" + idade + \" anos\""
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "int\\s+idade\\s*=\\s*25",
+      "failureMessage": "Declara int idade = 25."
+    },
+    {
+      "regex": "String\\s+nome\\s*=\\s*\\\"Ana\\\"",
+      "failureMessage": "Declara String nome = \"Ana\"."
+    },
+    {
+      "regex": "println\\s*\\([^;]*nome[^;]*idade",
+      "failureMessage": "Usa as variáveis nome e idade dentro do println."
+    }
+  ]
+}

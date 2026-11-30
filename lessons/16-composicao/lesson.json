@@ -1,0 +1,27 @@
+{
+  "id": "16-composicao",
+  "order": 16,
+  "title": "Composição",
+  "hints": [
+    "Carro TEM um Motor: private final Motor motor;",
+    "Recebe o Motor no construtor do Carro em vez de usar extends."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "class\\s+Motor",
+      "failureMessage": "Cria a classe Motor."
+    },
+    {
+      "regex": "class\\s+Carro\\s*\\{",
+      "failureMessage": "Carro não deve herdar de ninguém. Aqui é composição."
+    },
+    {
+      "regex": "private\\s+(final\\s+)?Motor\\s+\\w+",
+      "failureMessage": "Carro precisa de um campo private Motor."
+    },
+    {
+      "regex": "new\\s+Carro\\s*\\(\\s*new\\s+Motor\\s*\\(",
+      "failureMessage": "Cria o carro passando o motor: new Carro(new Motor())."
+    }
+  ]
+}
