@@ -6,6 +6,17 @@ import 'monaco-editor/esm/vs/editor/contrib/snippet/browser/snippetController2'
 import 'monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestController'
 import 'monaco-editor/esm/vs/basic-languages/java/java.contribution'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
+monaco.editor.defineTheme('java-academy-dark', {
+  base: 'vs-dark',
+  inherit: true,
+  rules: [],
+  colors: {
+    'scrollbarSlider.background': '#8270b3',
+    'scrollbarSlider.hoverBackground': '#a88bfa',
+    'scrollbarSlider.activeBackground': '#b39bfc',
+    'scrollbar.shadow': '#10121a80',
+  },
+})
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() }
 const props = defineProps({ modelValue: { type: String, default: '' }, readonly: Boolean })
 const emit = defineEmits(['update:modelValue'])
@@ -37,7 +48,7 @@ function registerPrintSnippets(editableModel) {
   })
 }
 onMounted(() => {
-  editor = monaco.editor.create(host.value, { value: props.modelValue, language: 'java', theme: 'vs-dark', readOnly: props.readonly, automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false, fontSize: 14, lineNumbers: props.readonly ? 'off' : 'on', renderLineHighlight: props.readonly ? 'none' : 'line', wordWrap: 'on', padding: { top: 14, bottom: 14 }, overviewRulerLanes: 0 })
+  editor = monaco.editor.create(host.value, { value: props.modelValue, language: 'java', theme: 'java-academy-dark', readOnly: props.readonly, automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false, fontSize: 14, lineNumbers: props.readonly ? 'off' : 'on', renderLineHighlight: props.readonly ? 'none' : 'line', wordWrap: 'on', padding: { top: 14, bottom: 14 }, overviewRulerLanes: 0 })
   if (!props.readonly) printSnippetProvider = registerPrintSnippets(editor.getModel())
   editor.onDidChangeModelContent(() => emit('update:modelValue', editor.getValue()))
 })
