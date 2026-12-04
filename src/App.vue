@@ -1,3 +1,4 @@
+<!-- src/App.vue -->
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { marked } from 'marked'
@@ -9,6 +10,20 @@ const drafts = ref(read('java-vue-drafts', {})), completed = ref(read('java-vue-
 watch(drafts, value => localStorage.setItem('java-vue-drafts', JSON.stringify(value)), { deep: true })
 watch(completed, value => localStorage.setItem('java-vue-completed', JSON.stringify(value)), { deep: true })
 watch(code, value => { if (lesson.value) drafts.value[lesson.value.id] = value })
+const lessonDrawerOpen = ref(window.matchMedia('(min-width: 851px)').matches)
+const lessonDrawerToggle = ref(null)
+
+function closeLessonDrawer() {
+  if (!lessonDrawerOpen.value) return
+  lessonDrawerOpen.value = false
+  lessonDrawerToggle.value?.focus()
+}
+
+function selectFromDrawer(lessonId) {
+  select(lessonId)
+  if (window.matchMedia('(max-width: 850px)').matches) closeLessonDrawer()
+}
+
 const tokens = computed(() => lesson.value ? marked.lexer(lesson.value.instructions) : [])
 function render(token) { return marked.parser([token], { renderer: Object.assign(new marked.Renderer(), { html: ({ text }) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }) }) }
 async function select(id) {
@@ -29,7 +44,18 @@ onMounted(async () => { try { const response = await fetch('/api/lessons'); if (
 </script>
 <template>
 <div class="app">
-  <aside class="sidebar"><div class="brand"><span class="brand-icon">J</span><div><strong>Java Academy</strong><small>APRENDA PRATICANDO</small></div></div><div class="course-title">TRILHA DE JAVA <span>{{ completed.length }}/{{ lessons.length }}</span></div><div class="progress"><i :style="{width: (completed.length / Math.max(lessons.length, 1) * 100) + '%'}"></i></div><nav aria-label="Lições"><button v-for="item in lessons" :key="item.id" class="lesson-link" :class="{active: selected === item.id}" @click="select(item.id)"><span class="number">{{ completed.includes(item.id) ? '✓' : String(item.order).padStart(2, '0') }}</span><span>{{ item.title }}</span></button></nav><div class="credit">Executado com <a href="https://cheerpj.com/" target="_blank" rel="noopener">CheerpJ</a></div></aside>
+  <header class="workspace-toolbar" @keydown.esc="closeLessonDrawer">
+    <button
+      ref="lessonDrawerToggle"
+      class="drawer-toggle"
+      type="button"
+      aria-controls="lesson-drawer"
+      :aria-expanded="lessonDrawerOpen"
+      @click="lessonDrawerOpen = !lessonDrawerOpen"
+    >{{ lessonDrawerOpen ? '‹ Ocultar lições' : '☰ Mostrar lições' }}</button>
+  </header>
+  <div v-if="lessonDrawerOpen" class="drawer-backdrop" aria-hidden="true" @click="closeLessonDrawer"></div>
+  <aside v-show="lessonDrawerOpen" id="lesson-drawer" class="sidebar" @keydown.esc="closeLessonDrawer"><div class="brand"><span class="brand-icon">J</span><div><strong>Java Academy</strong><small>APRENDA PRATICANDO</small></div></div><div class="course-title">TRILHA DE JAVA <span>{{ completed.length }}/{{ lessons.length }}</span></div><div class="progress"><i :style="{width: (completed.length / Math.max(lessons.length, 1) * 100) + '%'}"></i></div><nav aria-label="Lições"><button v-for="item in lessons" :key="item.id" class="lesson-link" :class="{active: selected === item.id}" @click="selectFromDrawer(item.id)"><span class="number">{{ completed.includes(item.id) ? '✓' : String(item.order).padStart(2, '0') }}</span><span>{{ item.title }}</span></button></nav><div class="credit">Executado com <a href="https://cheerpj.com/" target="_blank" rel="noopener">CheerpJ</a></div></aside>
   <main v-if="lesson" class="workspace"><section class="instructions"><div class="section-top"><span>LIÇÃO {{ String(lesson.order).padStart(2,'0') }}</span><span>JAVA</span></div><div class="instruction-content"><template v-for="(token, index) in tokens" :key="index"><Editor v-if="token.type === 'code'" :model-value="token.text" readonly /><div v-else class="markdown" v-html="render(token)"></div></template><div class="hints"><button v-if="hintCount < lesson.hints.length" class="hint-button" @click="hintCount++">💡 Mostrar dica</button><p v-for="hint in lesson.hints.slice(0, hintCount)" :key="hint">{{ hint }}</p></div></div></section><section class="playground"><div class="editor-head"><div><span class="java-dot">●</span> Main.java</div><button @click="reset">↺ Restaurar</button></div><Editor v-model="code" class="main-editor" /><div class="console"><div class="console-head"><strong>SAÍDA</strong><button class="run" :disabled="busy" @click="run">{{ busy ? 'Executando…' : '▶  Executar código' }}</button></div><p v-if="busy" class="muted">Inicializando o Java no navegador. A primeira execução pode demorar.</p><p v-else-if="error" class="failure">{{ error }}</p><template v-else-if="result"><p :class="result.passed ? 'success' : 'failure'">{{ result.passed ? '✓ Exercício concluído!' : 'Confira seu código e tente novamente.' }}</p><p v-for="failure in result.failures" :key="failure" class="failure">{{ failure }}</p><pre>{{ result.output || '(sem saída)' }}</pre></template><p v-else class="muted">Execute seu código para ver o resultado aqui.</p></div></section></main><main v-else class="loading">{{ error || 'Carregando lições…' }}</main>
 </div>
 </template>
