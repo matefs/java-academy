@@ -6,3 +6,12 @@
   color-scheme: dark;
   scrollbar-color: #8270b3 #232632;
 }
+
+.sidebar .reference-nav {
+  flex: none;
+  margin-bottom: 20px;
+}
+
+.reference-nav a {
+  text-decoration: none;
+}
