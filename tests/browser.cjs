@@ -12,7 +12,11 @@ async function main() {
   const browser = await chromium.launch(options)
   try {
     const page = await browser.newPage()
-    await page.goto(`http://127.0.0.1:${port}/`)
+    await Promise.all([
+      page.waitForRequest(request => request.url().startsWith('https://cjrtnc.leaningtech.com/') && request.url().endsWith('/loader.js')),
+      page.goto(`http://127.0.0.1:${port}/`),
+    ])
+    console.log('PASS carregamento do CheerpJ ao abrir a página')
     const results = await page.evaluate(async ({ solutions, workerPath }) => {
       const summaries = await (await fetch('/api/lessons')).json()
       const worker = new Worker(workerPath)

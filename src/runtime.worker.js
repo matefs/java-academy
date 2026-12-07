@@ -8,6 +8,10 @@ self.onmessage = async ({ data }) => {
       return await library.academy.Runner
     })()
     const Runner = await runnerPromise
+    if (data.warmup) {
+      self.postMessage({ ready: true })
+      return
+    }
     const result = await Runner.run(data.source)
     self.postMessage({ result: String(result) })
   } catch (error) {

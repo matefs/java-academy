@@ -1,5 +1,7 @@
 let worker
-export function runJava(source, timeout = 120000) {
+let warmupPromise
+
+function sendRuntimeRequest(request, timeout) {
   return new Promise((resolve, reject) => {
     worker ??= new Worker(new URL('./runtime.worker.js', import.meta.url))
     const current = worker
@@ -10,11 +12,25 @@ export function runJava(source, timeout = 120000) {
     current.onmessage = ({ data }) => {
       finish()
       if (data.error) { dispose(); reject(new Error(data.error)) }
-      else { const separator = data.result.indexOf('\n'); resolve({ status: data.result.slice(0, separator), output: data.result.slice(separator + 1) }) }
+      else resolve(data)
     }
-    current.postMessage({ source })
+    current.postMessage(request)
   })
 }
+
+export function warmUpJava() {
+  warmupPromise ??= sendRuntimeRequest({ warmup: true }, 120000)
+    .finally(() => { warmupPromise = undefined })
+  return warmupPromise
+}
+
+export async function runJava(source, timeout = 120000) {
+  if (warmupPromise) await warmupPromise
+  const { result } = await sendRuntimeRequest({ source }, timeout)
+  const separator = result.indexOf('\n')
+  return { status: result.slice(0, separator), output: result.slice(separator + 1) }
+}
+
 export function validate(lesson, code, result) {
   const normalize = value => value.replace(/\r\n/g, '\n').split('\n').map(line => line.replace(/\s+$/u, '')).join('\n').trim()
   const failures = (lesson.requiredCodePatterns || []).filter(pattern => !new RegExp(pattern.regex).test(code)).map(pattern => pattern.failureMessage)
