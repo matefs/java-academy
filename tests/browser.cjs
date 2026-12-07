@@ -17,6 +17,13 @@ async function main() {
       page.goto(`http://127.0.0.1:${port}/`),
     ])
     console.log('PASS carregamento do CheerpJ ao abrir a página')
+    await page.waitForFunction(() => [
+      ['.main-editor', 'main'],
+      ['.monaco-host.sample', 'println'],
+    ].every(([selector, method]) => Array.from(document.querySelectorAll(`${selector} .view-line span`)).some(
+      token => token.textContent === method && getComputedStyle(token).color === 'rgb(220, 220, 170)',
+    )))
+    console.log('PASS destaque de métodos Java no editor e nos exemplos')
     const results = await page.evaluate(async ({ solutions, workerPath }) => {
       const summaries = await (await fetch('/api/lessons')).json()
       const worker = new Worker(workerPath)

@@ -4,12 +4,27 @@ import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import 'monaco-editor/esm/vs/editor/contrib/snippet/browser/snippetController2'
 import 'monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestController'
-import 'monaco-editor/esm/vs/basic-languages/java/java.contribution'
+import { conf as javaConfiguration, language as javaLanguage } from 'monaco-editor/esm/vs/basic-languages/java/java'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
+
+monaco.languages.register({ id: 'java', extensions: ['.java'], aliases: ['Java'] })
+monaco.languages.setLanguageConfiguration('java', javaConfiguration)
+monaco.languages.setMonarchTokensProvider('java', {
+  ...javaLanguage,
+  tokenizer: {
+    ...javaLanguage.tokenizer,
+    root: [
+      [/[a-zA-Z_$][\w$]*(?=[ \t]*\()/, {
+        cases: { '@keywords': 'keyword.$0', '@default': 'method' },
+      }],
+      ...javaLanguage.tokenizer.root,
+    ],
+  },
+})
 monaco.editor.defineTheme('java-academy-dark', {
   base: 'vs-dark',
   inherit: true,
-  rules: [],
+  rules: [{ token: 'method.java', foreground: 'DCDCAA' }],
   colors: {
     'scrollbarSlider.background': '#8270b3',
     'scrollbarSlider.hoverBackground': '#a88bfa',
