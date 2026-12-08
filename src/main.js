@@ -1,6 +1,11 @@
-import { createApp } from 'vue'
-import App from './App.vue'
+// src/main.js
 import { warmUpJava } from './runtime.js'
 import './style.css'
-createApp(App).mount('#app')
+
 warmUpJava().catch(() => {})
+
+const [{ createApp }, { default: App }] = await Promise.all([
+  import('vue'),
+  import('./App.vue'),
+])
+createApp(App).mount('#app')

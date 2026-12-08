@@ -1,3 +1,4 @@
+// src/runtime.worker.js
 let runnerPromise
 self.onmessage = async ({ data }) => {
   try {
@@ -9,6 +10,8 @@ self.onmessage = async ({ data }) => {
     })()
     const Runner = await runnerPromise
     if (data.warmup) {
+      const warmupResult = String(await Runner.run('public class Main { public static void main(String[] args) {} }'))
+      if (warmupResult !== 'ok\n') throw new Error(warmupResult)
       self.postMessage({ ready: true })
       return
     }
