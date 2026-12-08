@@ -1,3 +1,4 @@
+// src/runtime.js
 let worker
 let warmupPromise
 
@@ -25,7 +26,7 @@ export function warmUpJava() {
 }
 
 export async function runJava(source, timeout = 120000) {
-  if (warmupPromise) await warmupPromise
+  await warmupPromise?.catch(() => {})
   const { result } = await sendRuntimeRequest({ source }, timeout)
   const separator = result.indexOf('\n')
   return { status: result.slice(0, separator), output: result.slice(separator + 1) }
