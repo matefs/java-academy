@@ -1,0 +1,15 @@
+{
+  "id": "22-contains-duplicate",
+  "title": "LC 217 · Valores repetidos",
+  "order": 22,
+  "hints": [
+    "Basta descobrir a primeira repetição.",
+    "HashSet.add devolve false quando o elemento já existe."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\bcontainsDuplicate\\s*\\(",
+      "failureMessage": "Mantenha o método containsDuplicate."
+    }
+  ]
+}

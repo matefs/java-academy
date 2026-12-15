@@ -1,0 +1,15 @@
+{
+  "id": "21-two-sum",
+  "title": "LC 1 · Soma de dois números",
+  "order": 21,
+  "hints": [
+    "Para cada valor, calcule quanto falta para atingir o alvo.",
+    "Guarde os índices anteriores em um HashMap. Consulte antes de inserir."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\btwoSum\\s*\\(",
+      "failureMessage": "Mantenha o método twoSum."
+    }
+  ]
+}

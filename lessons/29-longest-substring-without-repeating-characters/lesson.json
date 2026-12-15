@@ -1,0 +1,15 @@
+{
+  "id": "29-longest-substring-without-repeating-characters",
+  "title": "LC 3 · Trecho sem repetição",
+  "order": 29,
+  "hints": [
+    "Mantenha uma janela sem duplicatas.",
+    "Ao repetir um caractere, avance o início para depois da ocorrência anterior sem voltar para trás."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\blengthOfLongestSubstring\\s*\\(",
+      "failureMessage": "Mantenha o método lengthOfLongestSubstring."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "25-binary-search",
+  "title": "LC 704 · Busca binária",
+  "order": 25,
+  "hints": [
+    "Compare o alvo com o elemento central.",
+    "Após cada comparação, exclua o meio e a metade descartada."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\bsearch\\s*\\(",
+      "failureMessage": "Mantenha o método search."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Java Academy
 
-Monolito Node.js com Hono e Vue 3: 20 lições de Java, Monaco nos exemplos e no editor, e compilação/execução no navegador com CheerpJ 5 (Java 21). Não há exercícios de Spring. O progresso fica no armazenamento local do navegador.
+Monolito Node.js com Hono e Vue 3: 30 lições de Java (21 a 30 são desafios de entrevista do LeetCode), Monaco nos exemplos e no editor, e compilação/execução no navegador com CheerpJ 5 (Java 21). Não há exercícios de Spring. O progresso fica no armazenamento local do navegador.
 
 ## Iniciar
 

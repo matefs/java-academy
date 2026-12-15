@@ -1,0 +1,15 @@
+{
+  "id": "30-container-with-most-water",
+  "title": "LC 11 · Recipiente com mais água",
+  "order": 30,
+  "hints": [
+    "Comece pelas duas extremidades.",
+    "Mover a linha mais alta para dentro não aumenta a altura limitante. Avance a mais baixa."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\bmaxArea\\s*\\(",
+      "failureMessage": "Mantenha o método maxArea."
+    }
+  ]
+}

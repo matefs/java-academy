@@ -1,0 +1,15 @@
+{
+  "id": "26-best-time-to-buy-and-sell-stock",
+  "title": "LC 121 · Lucro com ações",
+  "order": 26,
+  "hints": [
+    "Considere cada dia como uma possível venda.",
+    "Mantenha o menor preço visto e o maior lucro até agora."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\bmaxProfit\\s*\\(",
+      "failureMessage": "Mantenha o método maxProfit."
+    }
+  ]
+}

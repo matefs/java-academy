@@ -1,0 +1,15 @@
+{
+  "id": "27-maximum-subarray",
+  "title": "LC 53 · Maior soma contínua",
+  "order": 27,
+  "hints": [
+    "Em cada posição, escolha entre começar outro trecho e prolongar o anterior.",
+    "Inicie as somas com o primeiro valor para lidar com vetores negativos."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\bmaxSubArray\\s*\\(",
+      "failureMessage": "Mantenha o método maxSubArray."
+    }
+  ]
+}

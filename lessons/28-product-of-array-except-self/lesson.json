@@ -1,0 +1,15 @@
+{
+  "id": "28-product-of-array-except-self",
+  "title": "LC 238 · Produto dos demais",
+  "order": 28,
+  "hints": [
+    "Separe os fatores à esquerda e à direita.",
+    "Grave os prefixos na resposta e percorra o vetor de trás para frente com o produto dos sufixos."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\bproductExceptSelf\\s*\\(",
+      "failureMessage": "Mantenha o método productExceptSelf."
+    }
+  ]
+}

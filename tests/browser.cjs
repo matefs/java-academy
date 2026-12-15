@@ -37,7 +37,7 @@ async function main() {
       return { results, compileError, runtimeError }
     }, { solutions, workerPath })
     for (const result of results.results) console.log(`${result.passed ? 'PASS' : 'FAIL'} ${result.id}${result.passed ? '' : ' ' + JSON.stringify(result)}`)
-    if (results.results.length !== 20 || results.results.some(result => !result.passed) || !results.compileError.result?.startsWith('compile_error\n') || !results.runtimeError.result?.startsWith('runtime_error\n')) throw new Error('Falha na verificação dos exercícios ou dos erros Java.')
+    if (results.results.length !== solutions.length || results.results.some(result => !result.passed) || !results.compileError.result?.startsWith('compile_error\n') || !results.runtimeError.result?.startsWith('runtime_error\n')) throw new Error('Falha na verificação dos exercícios ou dos erros Java.')
     console.log('PASS erros de compilação e de execução')
     await page.getByRole('button', { name: 'Executar código' }).click()
     await page.getByText('Confira seu código e tente novamente.').waitFor({ timeout: 120000 })

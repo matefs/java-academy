@@ -1,0 +1,15 @@
+{
+  "id": "23-valid-anagram",
+  "title": "LC 242 · Anagramas",
+  "order": 23,
+  "hints": [
+    "Comprimentos diferentes descartam um anagrama.",
+    "Use 26 contadores e desconte as letras da segunda palavra."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\bisAnagram\\s*\\(",
+      "failureMessage": "Mantenha o método isAnagram."
+    }
+  ]
+}

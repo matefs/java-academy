@@ -1,0 +1,15 @@
+{
+  "id": "24-valid-parentheses",
+  "title": "LC 20 · Parênteses válidos",
+  "order": 24,
+  "hints": [
+    "A última abertura deve fechar primeiro.",
+    "Empilhe os fechamentos esperados em um ArrayDeque."
+  ],
+  "requiredCodePatterns": [
+    {
+      "regex": "\\bisValid\\s*\\(",
+      "failureMessage": "Mantenha o método isValid."
+    }
+  ]
+}
