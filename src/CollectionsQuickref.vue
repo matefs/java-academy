@@ -141,7 +141,7 @@ h1 {
   margin: 0;
 }
 .intro {
-  color: #b7bdcd;
+  color: var(--text);
   margin: 8px 0 24px;
 }
 label {
@@ -150,8 +150,8 @@ label {
 }
 input, button {
   color: inherit;
-  background: #20232d;
-  border: 1px solid #4c4564;
+  background: var(--canvas);
+  border: 1px solid var(--outline);
   border-radius: 6px;
   padding: 6px 10px;
 }
@@ -170,9 +170,9 @@ input {
   margin: 16px 0 28px;
 }
 button:hover, button[aria-pressed="true"] {
-  color: #e5d9ff;
-  background: #2a263d;
-  border-color: #a88bfa;
+  color: var(--purple);
+  background: var(--tint);
+  border-color: var(--accent);
 }
 .section-heading {
   display: flex;
@@ -180,7 +180,7 @@ button:hover, button[aria-pressed="true"] {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px solid #34394a;
+  border-bottom: 1px solid var(--border);
   margin: 24px 0 14px;
   padding-bottom: 8px;
 }
@@ -188,7 +188,7 @@ h2, h3 {
   margin: 0;
 }
 a, h3 {
-  color: #d3baff;
+  color: var(--purple);
 }
 .method-grid {
   display: grid;
@@ -198,8 +198,8 @@ a, h3 {
 }
 article {
   min-width: 0;
-  background: #1b1e29;
-  border: 1px solid #34394a;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -207,20 +207,20 @@ h3, .example {
   padding: 12px 14px;
 }
 .example {
-  border-top: 1px solid #34394a;
+  border-top: 1px solid var(--border);
 }
 .signature {
-  color: #d3baff;
+  color: var(--purple);
   overflow-wrap: anywhere;
 }
 .example p {
-  color: #b7bdcd;
+  color: var(--text);
 }
 .example-actions {
   font-size: 0.85rem;
 }
 pre {
-  background: #151821;
+  background: var(--canvas);
   border-radius: 6px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
