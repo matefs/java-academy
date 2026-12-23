@@ -1,5 +1,6 @@
 // server/interview-lessons.js
 import { interviewProblems } from './interview-problems.js'
+import { interviewStatements } from './interview-statements.js'
 
 const designClasses = {
   380: `static class RandomizedSet {
@@ -271,6 +272,36 @@ function caseCode(problem, expression) {
   return `{\n            ${setup}\n            System.out.println(format(${custom.slice(boundary + 1).trim()}));\n        }`
 }
 
+function problemInstructions(problem, testInstructions) {
+  const statement = interviewStatements[problem.number]
+  if (!statement) throw new Error(`Missing interview statement: ${problem.number}`)
+  return [
+    `# ${problem.title}`,
+    `Entrevista · ${problem.category} · ${problem.difficulty} · [LeetCode ${problem.number}](https://leetcode.com/problems/${problem.slug}/)`,
+    '## Enunciado',
+    statement.statement,
+    '## Restrições',
+    statement.constraints,
+    '## Exemplo explicado',
+    statement.example,
+    '## Como resolver neste editor',
+    'Implemente o método ou a classe solicitada no código inicial. Preserve o main e os métodos auxiliares. Os testes locais verificam as saídas dos casos abaixo; não substituem o avaliador completo do LeetCode.',
+    testInstructions,
+  ].join('\n\n')
+}
+
+function existingTestInstructions(lesson) {
+  const testHeading = '## Entradas e resultados esperados'
+  const headingIndex = lesson.instructions.indexOf(testHeading)
+  if (headingIndex < 0) throw new Error(`Missing examples: ${lesson.id}`)
+  return lesson.instructions.slice(headingIndex).trim()
+}
+
+const extraProblems = {
+  '22-contains-duplicate': { number: 217, title: 'Contains Duplicate', slug: 'contains-duplicate' },
+  '25-binary-search': { number: 704, title: 'Binary Search', slug: 'binary-search' },
+}
+
 function makeLesson(problem, interviewOrder, order) {
   const id = `lc-${problem.number}-${problem.slug}`
   const examples = problem.examples.map(example => caseCode(problem, example.expression))
@@ -300,17 +331,17 @@ public class Main {
     ${helpers.join('\n\n    ')}
 }
 `
-  const instructions = [
-    `# ${problem.title}`,
-    `Entrevista · ${problem.category} · ${problem.difficulty} · [LeetCode ${problem.number}](https://leetcode.com/problems/${problem.slug}/)`,
-    problem.description,
-    'Implemente a lógica indicada no editor. Preserve o main e os métodos auxiliares dos testes. O link contém o enunciado completo e as restrições oficiais.',
-    '## Casos de teste',
-    ...problem.examples.map((example, index) => {
-      const input = example.expression.startsWith('!') ? 'cenário no main' : `entrada \`${example.expression}\``
-      return `- Caso ${index + 1}: ${input}; saída esperada \`${example.expected}\``
-    }),
+  const testInstructions = [
+    '## Casos de teste do editor',
+    ...problem.examples.map((example, index) => [
+      `### Caso ${index + 1}`,
+      'Entrada e chamada Java:',
+      `\x60\x60\x60java\n${examples[index]}\n\x60\x60\x60`,
+      'Saída esperada:',
+      `\x60\x60\x60text\n${example.expected}\n\x60\x60\x60`,
+    ].join('\n\n')),
   ].join('\n\n')
+  const instructions = problemInstructions(problem, testInstructions)
   return {
     id, title: problem.title, order, interviewOrder, category: problem.category,
     difficulty: problem.difficulty, section: 'interviews', leetcodeNumber: problem.number,
@@ -329,13 +360,18 @@ export function addInterviewLessons(lessons) {
     if (!existing) throw new Error(`Missing interview lesson: ${problem.existingId}`)
     return {
       ...existing, title: problem.title, interviewOrder, category: problem.category,
+      instructions: problemInstructions(problem, existingTestInstructions(existing)),
       difficulty: problem.difficulty, section: 'interviews', leetcodeNumber: problem.number,
     }
   })
   const reusedIds = new Set(interviewLessons.map(lesson => lesson.id))
   const originalLessons = lessons.filter(lesson => !reusedIds.has(lesson.id)).map(lesson => {
     if (lesson.order < 21) return { ...lesson, section: 'java' }
-    return { ...lesson, section: 'interviews', category: 'Extras', difficulty: 'Easy', interviewOrder: 150 + lesson.order }
+    const extra = extraProblems[lesson.id]
+    return {
+      ...lesson, section: 'interviews', category: 'Extras', difficulty: 'Easy', interviewOrder: 150 + lesson.order,
+      instructions: extra ? problemInstructions({ ...extra, category: 'Extras', difficulty: 'Easy' }, existingTestInstructions(lesson)) : lesson.instructions,
+    }
   })
   return [...originalLessons, ...interviewLessons].sort((first, second) => first.order - second.order)
 }

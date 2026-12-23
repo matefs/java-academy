@@ -26,6 +26,14 @@ test('loads 20 Java lessons, 150 Top Interview exercises and two extras', async 
     assert.ok(lesson.hints.length)
     assert.doesNotMatch(lesson.title, /spring/i)
   }
+  for (const lesson of lessons.filter(item => item.section === 'interviews')) {
+    assert.match(lesson.instructions, /## Enunciado/)
+    assert.match(lesson.instructions, /## Restrições/)
+    assert.match(lesson.instructions, /## Exemplo explicado/)
+    assert.match(lesson.instructions, /## (Casos de teste do editor|Entradas e resultados esperados)/)
+    assert.match(lesson.instructions, /https:\/\/leetcode.com\/problems\//)
+    assert.doesNotMatch(lesson.instructions, /cenário no main/)
+  }
   for (const lesson of interviews.filter(item => item.id.startsWith('lc-'))) {
     assert.match(lesson.instructions, /https:\/\/leetcode.com\/problems\//)
     assert.match(lesson.starterCode, /public static void main/)
