@@ -1,6 +1,6 @@
 # Java Academy
 
-Monolito Node.js com Hono e Vue 3: 30 lições de Java (21 a 30 são desafios de entrevista do LeetCode), Monaco nos exemplos e no editor, e compilação/execução no navegador com CheerpJ 5 (Java 21). Não há exercícios de Spring. O progresso fica no armazenamento local do navegador.
+Monolito Node.js com Hono e Vue 3: 20 lições de Java e uma seção LeetCode Entrevistas com os 150 exercícios Top Interview 150, além de 2 desafios extras, Monaco nos exemplos e no editor, e compilação/execução no navegador com CheerpJ 5 (Java 21). Não há exercícios de Spring. O progresso fica no armazenamento local do navegador.
 
 ## Iniciar
 
@@ -18,4 +18,6 @@ Acesse http://127.0.0.1:3000. Para desenvolvimento, inicie `npm start` em um ter
 
 O CheerpJ é carregado do CDN oficial e tem termos de licença próprios; consulte https://cheerpj.com/licensing/. Cada execução ocorre em um worker separado, encerrado após 120 segundos. A primeira execução pode levar mais tempo para baixar o ambiente Java.
 
-Para executar as 20 soluções e verificar erros de compilação e execução em um navegador real: `npm run build`, `npx playwright install chromium` e `npm run test:browser`. Também é possível definir `CHROME_PATH` para usar um Chrome instalado. O teste acessa o CDN do CheerpJ.
+Para executar as 30 soluções existentes e verificar erros de compilação e execução em um navegador real: `npm run build`, `npx playwright install chromium` e `npm run test:browser`. Também é possível definir `CHROME_PATH` para usar um Chrome instalado. O teste acessa o CDN do CheerpJ.
+
+Os exercícios Top Interview 150 têm enunciados resumidos em português, links oficiais, dificuldade, categoria, código inicial Java e testes de exemplo. A coleção é definida em `server/interview-problems.js`; `server/interview-lessons.js` gera os exercícios mantendo os IDs antigos para preservar o progresso. A validação local compara os exemplos, não substitui o avaliador completo do LeetCode.

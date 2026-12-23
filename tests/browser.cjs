@@ -23,7 +23,7 @@ async function main() {
       const run = source => new Promise((resolve, reject) => { worker.onmessage = event => resolve(event.data); worker.onerror = event => reject(event.message); worker.postMessage({ source }) })
       const normalize = value => value.replace(/\r\n/g, '\n').split('\n').map(line => line.replace(/\s+$/u, '')).join('\n').trim()
       const results = []
-      for (let i = 0; i < summaries.length; i++) {
+      for (let i = 0; i < solutions.length; i++) {
         const lesson = await (await fetch('/api/lessons/' + summaries[i].id)).json()
         const response = await run(solutions[i])
         const text = response.result || response.error || '', separator = text.indexOf('\n')
@@ -52,6 +52,12 @@ async function main() {
     await page.getByRole('button', { name: /Olá, Mundo!/ }).click()
     await page.waitForFunction(() => document.querySelector('.main-editor')?.textContent.replace(/\u00a0/g, ' ').includes('Olá, mundo!'), { timeout: 10000 })
     console.log('PASS edição Monaco, conclusão e persistência do rascunho')
+    await page.getByRole('button', { name: /LeetCode Entrevistas/ }).click()
+    await page.getByRole('searchbox', { name: 'Buscar exercícios' }).fill('Maximal Square')
+    await page.getByRole('button', { name: /221 Maximal Square/ }).click()
+    await page.getByRole('heading', { name: 'Maximal Square' }).waitFor()
+    await page.waitForFunction(() => document.querySelector('.main-editor')?.textContent.includes('maximalSquare'))
+    console.log('PASS busca e abertura de exercício Top Interview 150')
   } finally { await browser.close() }
 }
 main().catch(error => { console.error(error); process.exitCode = 1 }).finally(() => server.kill())

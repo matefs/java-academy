@@ -10,7 +10,27 @@ const drafts = ref(read('java-vue-drafts', {})), completed = ref(read('java-vue-
 watch(drafts, value => localStorage.setItem('java-vue-drafts', JSON.stringify(value)), { deep: true })
 watch(completed, value => localStorage.setItem('java-vue-completed', JSON.stringify(value)), { deep: true })
 watch(code, value => { if (lesson.value) drafts.value[lesson.value.id] = value })
-const completedLessonCount = computed(() => lessons.value.filter(item => completed.value.includes(item.id)).length)
+const javaLessons = computed(() => lessons.value.filter(item => item.section === 'java'))
+const interviewLessons = computed(() => lessons.value.filter(item => item.section === 'interviews').sort((first, second) => first.interviewOrder - second.interviewOrder))
+const interviewSearch = ref('')
+const expandedCategories = ref(['Array / String'])
+const interviewSectionOpen = ref(false)
+const topInterviewLessons = computed(() => interviewLessons.value.filter(item => item.leetcodeNumber))
+const completedCount = items => items.filter(item => completed.value.includes(item.id)).length
+const interviewGroups = computed(() => {
+  const query = interviewSearch.value.trim().toLowerCase()
+  const groups = new Map()
+  for (const item of interviewLessons.value) {
+    if (query && ![item.title, item.category, item.difficulty, String(item.leetcodeNumber ?? '')].some(value => value.toLowerCase().includes(query))) continue
+    if (!groups.has(item.category)) groups.set(item.category, [])
+    groups.get(item.category).push(item)
+  }
+  return Array.from(groups, ([category, items]) => ({ category, items }))
+})
+function toggleCategory(category) {
+  if (expandedCategories.value.includes(category)) expandedCategories.value = expandedCategories.value.filter(item => item !== category)
+  else expandedCategories.value.push(category)
+}
 const lessonDrawerOpen = ref(window.matchMedia('(min-width: 851px)').matches)
 const lessonDrawerToggle = ref(null)
 const CollectionsQuickref = defineAsyncComponent(() => import('./CollectionsQuickref.vue'))
@@ -81,8 +101,36 @@ onMounted(async () => { try { const response = await fetch('/api/lessons'); if (
         @click="closeDrawerOnMobile"
       >Quickref de Java</a>
     </nav>
-    <div class="course-title">TRILHA DE JAVA <span>{{ completedLessonCount }}/{{ lessons.length }}</span></div><div class="progress"><i :style="{width: (completedLessonCount / Math.max(lessons.length, 1) * 100) + '%'}"></i></div><nav aria-label="Lições"><button v-for="item in lessons" :key="item.id" class="lesson-link" :class="{active: !showQuickref && selected === item.id}" @click="selectFromDrawer(item.id)"><span class="number">{{ completed.includes(item.id) ? '✓' : String(item.order).padStart(2, '0') }}</span><span>{{ item.title }}</span></button></nav></aside>
+    <nav aria-label="Lições">
+      <div class="interview-section">
+        <button class="course-title interview-toggle" type="button" :aria-expanded="interviewSectionOpen" aria-controls="interview-content" @click="interviewSectionOpen = !interviewSectionOpen">
+          <span>{{ interviewSectionOpen ? '▾' : '▸' }} LeetCode Entrevistas</span><span>{{ completedCount(topInterviewLessons) }}/{{ topInterviewLessons.length }}</span>
+        </button>
+        <div class="progress"><i :style="{width: (completedCount(topInterviewLessons) / Math.max(topInterviewLessons.length, 1) * 100) + '%'}"></i></div>
+        <div v-show="interviewSectionOpen" id="interview-content">
+          <input v-model="interviewSearch" class="interview-search" type="search" aria-label="Buscar exercícios" placeholder="Buscar exercício..." />
+          <p v-if="!interviewGroups.length" class="muted">Nenhum exercício encontrado.</p>
+          <section v-for="group in interviewGroups" :key="group.category" class="interview-group">
+            <button class="category-toggle" type="button" :aria-expanded="Boolean(interviewSearch.trim() || expandedCategories.includes(group.category))" :disabled="Boolean(interviewSearch.trim())" @click="toggleCategory(group.category)">
+              <span>{{ interviewSearch.trim() || expandedCategories.includes(group.category) ? '▾' : '▸' }} {{ group.category }}</span><span>{{ completedCount(group.items) }}/{{ group.items.length }}</span>
+            </button>
+            <div v-if="interviewSearch.trim() || expandedCategories.includes(group.category)">
+              <button v-for="item in group.items" :key="item.id" class="lesson-link interview-link" :class="{active: !showQuickref && selected === item.id}" @click="selectFromDrawer(item.id)">
+                <span class="number">{{ completed.includes(item.id) ? '✓' : item.leetcodeNumber ?? '·' }}</span>
+                <span class="interview-link-content">{{ item.title }}<small :class="['difficulty', item.difficulty.toLowerCase()]">{{ item.difficulty }}</small></span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="course-title">TRILHA DE JAVA <span>{{ completedCount(javaLessons) }}/{{ javaLessons.length }}</span></div>
+      <div class="progress"><i :style="{width: (completedCount(javaLessons) / Math.max(javaLessons.length, 1) * 100) + '%'}"></i></div>
+      <button v-for="item in javaLessons" :key="item.id" class="lesson-link" :class="{active: !showQuickref && selected === item.id}" @click="selectFromDrawer(item.id)">
+        <span class="number">{{ completed.includes(item.id) ? '✓' : String(item.order).padStart(2, '0') }}</span><span>{{ item.title }}</span>
+      </button>
+    </nav>
+  </aside>
   <CollectionsQuickref v-if="showQuickref" />
-  <main v-if="lesson" v-show="!showQuickref" class="workspace"><section class="instructions"><div class="section-top"><span>LIÇÃO {{ String(lesson.order).padStart(2,'0') }}</span><span>JAVA</span></div><div class="instruction-content"><template v-for="(token, index) in tokens" :key="index"><Editor v-if="token.type === 'code'" :model-value="token.text" readonly /><div v-else class="markdown" v-html="render(token)"></div></template><div class="hints"><button v-if="hintCount < lesson.hints.length" class="hint-button" @click="hintCount++">💡 Mostrar dica</button><p v-for="hint in lesson.hints.slice(0, hintCount)" :key="hint">{{ hint }}</p></div></div></section><section class="playground"><div class="editor-head"><div><span class="java-dot">●</span> Main.java</div><button @click="reset">↺ Restaurar</button></div><Editor v-model="code" class="main-editor" /><div class="console"><div class="console-head"><strong>SAÍDA</strong><button class="run" :disabled="busy" @click="run">{{ busy ? 'Executando…' : '▶  Executar código' }}</button></div><p v-if="busy" class="muted">Inicializando o Java no navegador. A primeira execução pode demorar.</p><p v-else-if="error" class="failure">{{ error }}</p><template v-else-if="result"><p :class="result.passed ? 'success' : 'failure'">{{ result.passed ? '✓ Exercício concluído!' : 'Confira seu código e tente novamente.' }}</p><p v-for="failure in result.failures" :key="failure" class="failure">{{ failure }}</p><pre>{{ result.output || '(sem saída)' }}</pre></template><p v-else class="muted">Execute seu código para ver o resultado aqui.</p></div></section></main><main v-else-if="!showQuickref" class="loading">{{ error || 'Carregando lições…' }}</main>
+  <main v-if="lesson" v-show="!showQuickref" class="workspace"><section class="instructions"><div class="section-top"><span>{{ lesson.section === 'interviews' ? (lesson.leetcodeNumber ? 'LEETCODE ' + lesson.leetcodeNumber : 'LEETCODE · EXTRA') : 'LIÇÃO ' + String(lesson.order).padStart(2,'0') }}</span><span>{{ lesson.difficulty || 'JAVA' }}</span></div><div class="instruction-content"><template v-for="(token, index) in tokens" :key="index"><Editor v-if="token.type === 'code'" :model-value="token.text" readonly /><div v-else class="markdown" v-html="render(token)"></div></template><div class="hints"><button v-if="hintCount < lesson.hints.length" class="hint-button" @click="hintCount++">💡 Mostrar dica</button><p v-for="hint in lesson.hints.slice(0, hintCount)" :key="hint">{{ hint }}</p></div></div></section><section class="playground"><div class="editor-head"><div><span class="java-dot">●</span> Main.java</div><button @click="reset">↺ Restaurar</button></div><Editor v-model="code" class="main-editor" /><div class="console"><div class="console-head"><strong>SAÍDA</strong><button class="run" :disabled="busy" @click="run">{{ busy ? 'Executando…' : '▶  Executar código' }}</button></div><p v-if="busy" class="muted">Inicializando o Java no navegador. A primeira execução pode demorar.</p><p v-else-if="error" class="failure">{{ error }}</p><template v-else-if="result"><p :class="result.passed ? 'success' : 'failure'">{{ result.passed ? '✓ Exercício concluído!' : 'Confira seu código e tente novamente.' }}</p><p v-for="failure in result.failures" :key="failure" class="failure">{{ failure }}</p><pre>{{ result.output || '(sem saída)' }}</pre></template><p v-else class="muted">Execute seu código para ver o resultado aqui.</p></div></section></main><main v-else-if="!showQuickref" class="loading">{{ error || 'Carregando lições…' }}</main>
 </div>
 </template>
