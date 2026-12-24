@@ -1,6 +1,8 @@
 // server/interview-lessons.js
 import { interviewProblems } from './interview-problems.js'
 import { interviewStatements } from './interview-statements.js'
+import { officialInterviewProblems, officialReviewDate } from './interview-official.js'
+import { interviewConcepts, interviewPrerequisites } from './interview-prerequisites.js'
 
 const designClasses = {
   380: `static class RandomizedSet {
@@ -272,22 +274,58 @@ function caseCode(problem, expression) {
   return `{\n            ${setup}\n            System.out.println(format(${custom.slice(boundary + 1).trim()}));\n        }`
 }
 
+function formatPrerequisites(problemNumber) {
+  const prerequisites = interviewPrerequisites[problemNumber]
+  if (!prerequisites) throw new Error(`Missing prerequisites: ${problemNumber}`)
+  return [
+    '## O que você precisa saber antes',
+    ...prerequisites.concepts.map(conceptId => {
+      const concept = interviewConcepts[conceptId]
+      if (!concept) throw new Error(`Missing concept: ${conceptId}`)
+      return `- **${concept.title}:** ${concept.explanation}`
+    }),
+    `**Neste desafio:** ${prerequisites.context}`,
+  ].join('\n\n')
+}
+
+function formatOfficialExamples(official) {
+  return [
+    `## Exemplos oficiais (${official.examples.length})`,
+    'Os nomes das entradas seguem a página original; no código Java deste editor, alguns parâmetros têm nomes diferentes. As explicações abaixo estão em português.',
+    ...official.examples.map((example, index) => [
+      `### Exemplo ${index + 1}`,
+      '**Entrada:**',
+      `\x60\x60\x60text\n${example.input}\n\x60\x60\x60`,
+      '**Saída:**',
+      `\x60\x60\x60text\n${example.output}\n\x60\x60\x60`,
+      example.explanation && `**Explicação:** ${example.explanation}`,
+      example.diagram && 'A ilustração correspondente está disponível na página oficial vinculada acima.',
+    ].filter(Boolean).join('\n\n')),
+  ].join('\n\n')
+}
+
 function problemInstructions(problem, testInstructions) {
   const statement = interviewStatements[problem.number]
-  if (!statement) throw new Error(`Missing interview statement: ${problem.number}`)
+  const official = officialInterviewProblems[problem.number]
+  if (!statement || !official || official.slug !== problem.slug || !official.examples.length || !official.constraints.length) {
+    throw new Error(`Missing official interview content: ${problem.number}`)
+  }
   return [
     `# ${problem.title}`,
     `Entrevista · ${problem.category} · ${problem.difficulty} · [LeetCode ${problem.number}](https://leetcode.com/problems/${problem.slug}/)`,
     '## Enunciado',
     statement.statement,
-    '## Restrições',
-    statement.constraints,
-    '## Exemplo explicado',
-    statement.example,
+    formatPrerequisites(problem.number),
+    '## Restrições oficiais',
+    official.constraints.map(constraint => `- ${constraint}`).join('\n'),
+    formatOfficialExamples(official),
+    official.followUp && '## Desafio adicional (Follow-up)',
+    official.followUp,
+    `Fonte: [página original do LeetCode](https://leetcode.com/problems/${problem.slug}/). Exemplos e restrições conferidos em ${officialReviewDate.split('-').reverse().join('/')}.`,
     '## Como resolver neste editor',
-    'Implemente o método ou a classe solicitada no código inicial. Preserve o main e os métodos auxiliares. Os testes locais verificam as saídas dos casos abaixo; não substituem o avaliador completo do LeetCode.',
+    'Implemente os métodos ou classes solicitados no código inicial. Preserve o main e os métodos auxiliares. Os casos executados pelo editor abaixo são testes locais adicionais e podem usar formatos diferentes dos exemplos oficiais; não representam o avaliador completo do LeetCode.',
     testInstructions,
-  ].join('\n\n')
+  ].filter(Boolean).join('\n\n')
 }
 
 function existingTestInstructions(lesson) {

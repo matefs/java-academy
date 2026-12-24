@@ -91,3 +91,7 @@
 .difficulty.easy{color:var(--success)}
 .difficulty.medium{color:#946200}
 .difficulty.hard{color:var(--failure)}
+
+.markdown pre{overflow-x:auto;white-space:pre;background:var(--tint);border-radius:8px;padding:12px 14px;line-height:1.5;margin:8px 0 18px}
+.markdown pre code{background:transparent;padding:0;border-radius:0;color:var(--ink);font-size:13px;white-space:pre}
+.markdown h3{font-size:18px;color:var(--ink);margin:20px 0 8px}

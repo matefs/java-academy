@@ -3,6 +3,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createApp, loadLessons } from '../server/app.js'
 import { interviewProblems } from '../server/interview-problems.js'
+import { officialInterviewProblems } from '../server/interview-official.js'
+import { interviewPrerequisites, interviewConcepts } from '../server/interview-prerequisites.js'
 import { validate } from '../src/runtime.js'
 
 test('loads 20 Java lessons, 150 Top Interview exercises and two extras', async () => {
@@ -29,7 +31,8 @@ test('loads 20 Java lessons, 150 Top Interview exercises and two extras', async 
   for (const lesson of lessons.filter(item => item.section === 'interviews')) {
     assert.match(lesson.instructions, /## Enunciado/)
     assert.match(lesson.instructions, /## Restrições/)
-    assert.match(lesson.instructions, /## Exemplo explicado/)
+    assert.match(lesson.instructions, /## Exemplos oficiais/)
+    assert.match(lesson.instructions, /## O que você precisa saber antes/)
     assert.match(lesson.instructions, /## (Casos de teste do editor|Entradas e resultados esperados)/)
     assert.match(lesson.instructions, /https:\/\/leetcode.com\/problems\//)
     assert.doesNotMatch(lesson.instructions, /cenário no main/)
@@ -59,4 +62,35 @@ test('validation checks output, required code and execution status', () => {
   assert.equal(validate(lesson, '', { status:'ok', output:'Olá' }).passed, false)
   assert.equal(validate(lesson, 'println', { status:'ok', output:'outro' }).passed, false)
   assert.equal(validate(lesson, 'println', { status:'compile_error', output:'Olá' }).passed, false)
+})
+
+test('every interview contains all verified official examples, limits and tailored prerequisites', async () => {
+  const lessons = await loadLessons()
+  const extras = { '22-contains-duplicate': 217, '25-binary-search': 704 }
+  const interviews = lessons.filter(lesson => lesson.section === 'interviews')
+  assert.equal(Object.keys(officialInterviewProblems).length, 152)
+  assert.equal(Object.keys(interviewPrerequisites).length, 152)
+  assert.equal(Object.values(officialInterviewProblems).reduce((total, problem) => total + problem.examples.length, 0), 373)
+  assert.equal(Object.values(officialInterviewProblems).reduce((total, problem) => total + problem.constraints.length, 0), 494)
+  for (const lesson of interviews) {
+    const number = lesson.leetcodeNumber ?? extras[lesson.id]
+    const official = officialInterviewProblems[number]
+    assert.ok(official, lesson.id)
+    assert.ok(lesson.instructions.includes(`https://leetcode.com/problems/${official.slug}/`))
+    assert.ok(lesson.instructions.includes(`## Exemplos oficiais (${official.examples.length})`))
+    assert.equal((lesson.instructions.match(/^### Exemplo \d+$/gm) ?? []).length, official.examples.length)
+    for (const constraint of official.constraints) assert.ok(lesson.instructions.includes(constraint), lesson.id)
+    for (const example of official.examples) {
+      assert.ok(lesson.instructions.includes(example.input), lesson.id)
+      assert.ok(lesson.instructions.includes(example.output), lesson.id)
+      if (example.explanation) assert.ok(lesson.instructions.includes(example.explanation), lesson.id)
+    }
+    if (official.followUp) assert.ok(lesson.instructions.includes(official.followUp), lesson.id)
+    const prerequisites = interviewPrerequisites[number]
+    assert.ok(prerequisites.concepts.length >= 2, lesson.id)
+    assert.ok(lesson.instructions.includes(prerequisites.context), lesson.id)
+    for (const conceptId of prerequisites.concepts) {
+      assert.ok(lesson.instructions.includes(interviewConcepts[conceptId].explanation), lesson.id)
+    }
+  }
 })
